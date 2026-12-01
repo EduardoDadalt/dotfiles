@@ -38,6 +38,23 @@ try {
 for (const spec of linkSpecs) {
   try {
     const targetStats = await lstat(spec.target);
+    if (spec.mode === "copy") {
+      const [source, target] = await Promise.all([
+        readFile(spec.source),
+        readFile(spec.target),
+      ]);
+      if (!targetStats.isFile()) {
+        fail(`${spec.label}: ${displayPath(spec.target)} não é um arquivo comum`);
+      } else if (source.equals(target)) {
+        ok(`${spec.label}: ${displayPath(spec.target)} (cópia)`);
+      } else {
+        fail(
+          `${spec.label}: ${displayPath(spec.target)} difere de ${displayPath(spec.source)}`,
+        );
+      }
+      continue;
+    }
+
     if (!targetStats.isSymbolicLink()) {
       fail(`${spec.label}: ${displayPath(spec.target)} não é um link simbólico`);
       continue;

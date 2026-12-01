@@ -111,6 +111,15 @@ local que o programa realmente lê:
   → home/.config/powershell/Microsoft.PowerShell_profile.ps1
 ```
 
+Também no Windows, o `~/.gitconfig` é uma cópia de `home/.gitconfig`, não um
+link: o instalador do Git roda elevado e falha ao ler a config global por um
+link simbólico (`unable to access 'C:/Users/<usuário>/.gitconfig': Invalid
+argument`). Depois de editar `home/.gitconfig`, rode o setup de novo para
+atualizar a cópia. Alterações feitas com `git config --global` ficam só na
+cópia; leve-as para o repositório antes, porque o setup substitui a cópia
+divergente (o arquivo anterior vai para o backup). O `bun run doctor` avisa
+quando os dois diferem.
+
 Para usar a statusline, configure em `~/.claude/settings.json` (no Windows,
 use o caminho absoluto, como `C:/Users/<usuário>/.claude/statusline.ts`):
 

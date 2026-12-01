@@ -6,6 +6,8 @@ export type LinkSpec = {
   label: string;
   source: string;
   target: string;
+  // "copy" grava uma cópia do arquivo em vez de criar um link.
+  mode: "link" | "copy";
 };
 
 export const isWindows = process.platform === "win32";
@@ -29,31 +31,37 @@ const agentLinkSpecs: LinkSpec[] = [
     label: "Instruções globais do Codex",
     source: join(instructionsDir, "AGENTS.md"),
     target: join(homeDir, ".codex", "AGENTS.md"),
+    mode: "link",
   },
   {
     label: "Instruções globais do Claude Code",
     source: join(instructionsDir, "CLAUDE.md"),
     target: join(homeDir, ".claude", "CLAUDE.md"),
+    mode: "link",
   },
   {
     label: "Skills canônicas",
     source: skillsDir,
     target: join(homeDir, ".agents", "skills"),
+    mode: "link",
   },
   {
     label: "Skills do Claude Code",
     source: skillsDir,
     target: join(homeDir, ".claude", "skills"),
+    mode: "link",
   },
   {
     label: "Lock global do skills.sh",
     source: skillLockFile,
     target: skillLockTarget,
+    mode: "link",
   },
   {
     label: "Statusline do Claude Code",
     source: join(claudeDir, "statusline.ts"),
     target: join(homeDir, ".claude", "statusline.ts"),
+    mode: "link",
   },
 ];
 
@@ -97,6 +105,11 @@ const windowsTargets: Record<string, string> = isWindows
     }
   : {};
 
+// No Windows, o instalador do Git roda elevado e falha ao ler um ~/.gitconfig
+// que seja link simbólico ("unable to access ... Invalid argument"). Esses
+// arquivos são copiados em vez de ligados.
+const windowsCopies = new Set(isWindows ? [".gitconfig"] : []);
+
 // home/ vale para todos os sistemas; home-linux/ só para o Linux.
 const dotfileRoots = isWindows
   ? [dotfilesDir]
@@ -124,7 +137,8 @@ const dotfileLinkSpecs: LinkSpec[] = (
           label: `Dotfile ~/${relativePath}`,
           source,
           target: windowsTargets[relativePath] ?? join(homeDir, relativePath),
-        };
+          mode: windowsCopies.has(relativePath) ? "copy" : "link",
+        } satisfies LinkSpec;
       }),
     ),
   )

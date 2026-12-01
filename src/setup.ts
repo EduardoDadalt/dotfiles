@@ -1,7 +1,9 @@
 import {
+  copyFile,
   cp,
   lstat,
   mkdir,
+  readFile,
   realpath,
   rename,
   rm,
@@ -60,6 +62,17 @@ async function inspectLink(spec: LinkSpec): Promise<LinkState> {
   }
 
   const targetStats = await lstat(spec.target);
+  if (spec.mode === "copy") {
+    if (!targetStats.isFile()) {
+      return "conflict";
+    }
+    const [source, target] = await Promise.all([
+      readFile(spec.source),
+      readFile(spec.target),
+    ]);
+    return source.equals(target) ? "linked" : "conflict";
+  }
+
   if (!targetStats.isSymbolicLink()) {
     return "conflict";
   }
@@ -118,15 +131,19 @@ async function applyLink(spec: LinkSpec, state: LinkState): Promise<void> {
   }
 
   try {
-    // No Windows, junctions dispensam privilégio; links de arquivo exigem o
-    // Modo de Desenvolvedor, que o bootstrap.ps1 ativa.
-    const sourceStats = await lstat(spec.source);
-    const directoryType = isWindows ? "junction" : "dir";
-    await symlink(
-      spec.source,
-      spec.target,
-      sourceStats.isDirectory() ? directoryType : "file",
-    );
+    if (spec.mode === "copy") {
+      await copyFile(spec.source, spec.target);
+    } else {
+      // No Windows, junctions dispensam privilégio; links de arquivo exigem o
+      // Modo de Desenvolvedor, que o bootstrap.ps1 ativa.
+      const sourceStats = await lstat(spec.source);
+      const directoryType = isWindows ? "junction" : "dir";
+      await symlink(
+        spec.source,
+        spec.target,
+        sourceStats.isDirectory() ? directoryType : "file",
+      );
+    }
   } catch (error) {
     if (await exists(spec.target)) {
       await unlink(spec.target);
@@ -140,8 +157,9 @@ async function applyLink(spec: LinkSpec, state: LinkState): Promise<void> {
   const backupMessage = backupPath
     ? ` (backup: ${displayPath(backupPath)})`
     : "";
+  const arrow = spec.mode === "copy" ? "⇐ cópia de" : "→";
   console.log(
-    `✓ ${spec.label}: ${displayPath(spec.target)} → ${displayPath(spec.source)}${backupMessage}`,
+    `✓ ${spec.label}: ${displayPath(spec.target)} ${arrow} ${displayPath(spec.source)}${backupMessage}`,
   );
 }
 
@@ -161,12 +179,15 @@ if (dryRun) {
     if (state === "linked") {
       console.log(`= ${spec.label}: já configurado`);
     } else if (state === "absent") {
-      console.log(
-        `+ ${spec.label}: criar ${displayPath(spec.target)} → ${displayPath(spec.source)}`,
-      );
+      const action =
+        spec.mode === "copy"
+          ? `copiar ${displayPath(spec.source)} para ${displayPath(spec.target)}`
+          : `criar ${displayPath(spec.target)} → ${displayPath(spec.source)}`;
+      console.log(`+ ${spec.label}: ${action}`);
     } else {
+      const action = spec.mode === "copy" ? "copiar o arquivo" : "criar o link";
       console.log(
-        `~ ${spec.label}: mover o destino atual para backup e criar o link`,
+        `~ ${spec.label}: mover o destino atual para backup e ${action}`,
       );
     }
   }
