@@ -1,0 +1,7 @@
+interface:
+  display_name: "Refinamento iterativo"
+  short_description: "Avalia com notas e corrige em rodadas até atingir a meta"
+  default_prompt: "Use $iterative-refinement para melhorar [objetivo] em rodadas de avaliação e correção, até que todas as notas sejam maiores que 9."
+
+policy:
+  allow_implicit_invocation: false
