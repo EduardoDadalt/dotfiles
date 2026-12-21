@@ -43,6 +43,16 @@
   a verificação fora do sandbox antes de solicitar uma nova autenticação e execute
   fora dele as operações do `gh` que dependam dessa credencial.
 
+## Worktrees
+
+- Quando precisar de uma worktree de um projeto, prefira criá-la pelo T3 Code
+  (uma thread com `workspaceStrategy` de worktree), em vez de `git worktree add`
+  no shell. Uma worktree criada pelo shell fica fora do controle do T3 Code:
+  pode ficar esquecida para sempre, e as correções feitas nela podem passar
+  despercebidas.
+- Se, mesmo assim, criar uma worktree pelo shell, remova-a assim que o trabalho
+  chegar ao remoto (branch enviado ou PR aberto).
+
 ## CNPJ alfanumérico
 
 - O CNPJ agora é alfanumérico (IN RFB nº 2.229/2024, com novas inscrições a
