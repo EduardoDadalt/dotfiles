@@ -43,6 +43,16 @@
   a verificação fora do sandbox antes de solicitar uma nova autenticação e execute
   fora dele as operações do `gh` que dependam dessa credencial.
 
+## Worktrees
+
+- Quando precisar de uma worktree de um projeto, prefira criá-la pelo T3 Code
+  (uma thread com `workspaceStrategy` de worktree), em vez de `git worktree add`
+  no shell. Uma worktree criada pelo shell fica fora do controle do T3 Code:
+  pode ficar esquecida para sempre, e as correções feitas nela podem passar
+  despercebidas.
+- Se, mesmo assim, criar uma worktree pelo shell, remova-a assim que o trabalho
+  chegar ao remoto (branch enviado ou PR aberto).
+
 ## CNPJ alfanumérico
 
 - O CNPJ agora é alfanumérico (IN RFB nº 2.229/2024, com novas inscrições a
@@ -60,26 +70,3 @@
 - No cálculo dos dígitos verificadores, cada caractere vale o seu código ASCII
   menos 48 (`0`–`9` valem 0–9 e `A`–`Z` valem 17–42); os pesos e o módulo 11
   são os mesmos do CNPJ numérico.
-
-## Revisões de código
-
-- Ao apresentar bugs, defeitos, achados ou comentários de uma revisão de código,
-  numere cada item sequencialmente a partir de 1, para que o usuário possa se
-  referir a eles pelo número. Preserve a mesma numeração ao retomar ou discutir
-  a mesma revisão.
-- Quando a revisão também aplicar correções (por exemplo, `code-review --fix`),
-  apresente uma única lista numerada, em que cada item reúne o achado e o
-  resultado. Não repita os achados numa segunda lista ou seção (como "O que
-  aconteceu com cada item"). Logo após o número, indique o que aconteceu com o
-  item: `(Corrigido)`, `(Não corrigido)` ou `(Sem alteração necessária)`; em
-  seguida, descreva o achado com o arquivo, a linha e o cenário de falha e, no
-  mesmo item, diga o que foi alterado ou, para os itens não corrigidos ou sem
-  alteração, explique brevemente o motivo. Por exemplo:
-
-  ```md
-  1. (Corrigido) `caminho/arquivo.dart:107`: descrição do defeito.
-
-     Cenário de falha: entrada ou estado → resultado incorreto.
-
-     Correção: o que foi alterado.
-  ```
